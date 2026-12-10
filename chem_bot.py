@@ -175,8 +175,23 @@ async def journal_cmd(msg: types.Message):
 async def echo(msg: types.Message):
     await msg.answer("Не понял. Напиши /help")
 
+from aiohttp import web
+
+async def handle(request):
+    return web.Response(text="Бот успешно работает 24/7!")
+
+async def start_web_server():
+    app = web.Application()
+    app.router.add_get('/', handle)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, '0.0.0.0', 8080)
+    await site.start()
+    print("Веб-сервер запущен на порту 8080")
+
 async def main():
     print("Бот запущен...")
+    await start_web_server()
     await dp.start_polling(bot)
 
 if name == "main":
